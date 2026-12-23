@@ -1,0 +1,9 @@
+# firebase-messaging is the only library that differs from upstream, so it is the only one published.
+# It is built with its own version, which it sends to the FCM servers. JitPack publishes it under
+# the version of the tag.
+jdk:
+  - openjdk17
+install:
+  # Configures only the projects that firebase-messaging needs, instead of all of them.
+  - printf '%s\n' firebase-messaging integ-testing tools:lint encoders:firebase-encoders encoders:firebase-encoders-processor encoders:protoc-gen-firebase-encoders > subprojects.local.cfg
+  - ./gradlew :firebase-messaging:publishToMavenLocal -Pgroup=$GROUP.$ARTIFACT
