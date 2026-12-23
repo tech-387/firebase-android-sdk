@@ -42,7 +42,7 @@ import java.util.concurrent.TimeoutException;
  * <p>These are a special type of message that we provide a means of handling on behalf of a client
  * app to show a notification.
  */
-class DisplayNotification {
+public class DisplayNotification {
 
   private static final int IMAGE_DOWNLOAD_TIMEOUT_SECONDS = 5;
 
@@ -104,12 +104,20 @@ class DisplayNotification {
     if (isAppForeground()) {
       return false; // Needs to be passed to onMessageReceived
     }
+    showNotification(createNotification());
+    return true;
+  }
+
+  /**
+   * Creates the notification of the message, including its image, without showing it. Blocks until
+   * the image is downloaded, at most {@link #IMAGE_DOWNLOAD_TIMEOUT_SECONDS} seconds.
+   */
+  public CommonNotificationBuilder.DisplayNotificationInfo createNotification() {
     ImageDownload imageDownload = startImageDownloadInBackground();
     CommonNotificationBuilder.DisplayNotificationInfo notificationInfo =
         CommonNotificationBuilder.createNotificationInfo(context, params);
     waitForAndApplyImageDownload(notificationInfo.notificationBuilder, imageDownload);
-    showNotification(notificationInfo);
-    return true;
+    return notificationInfo;
   }
 
   @Nullable
